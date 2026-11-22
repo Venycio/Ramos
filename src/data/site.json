@@ -1,0 +1,11 @@
+{
+  "name": "Jesse Ramos",
+  "tagline": "Paintings",
+  "description": "Paintings by Jesse Ramos.",
+  "email": "hello@example.com",
+  "location": "New York",
+  "links": [
+    { "label": "YouTube", "url": "https://youtube.com/" },
+    { "label": "Shop", "url": "https://example.com/" }
+  ]
+}

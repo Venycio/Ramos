@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+  <section class="wrap">
+    <h1>This page isn't here.</h1>
+    <p>The painting may have been moved or renamed. <a href="/work">See all work</a>.</p>
+  </section>
+</Base>
+
+<style>
+  section {
+    margin-top: clamp(2rem, 8vw, 6rem);
+  }
+
+  h1 {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+  }
+</style>

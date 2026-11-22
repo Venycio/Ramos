@@ -1,0 +1,61 @@
+---
+import site from '../data/site.json';
+const year = new Date().getFullYear();
+---
+
+<footer class="wrap">
+  <p>
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+  </p>
+  {
+    site.links.length > 0 && (
+      <ul>
+        {site.links.map((link) => (
+          <li>
+            <a href={link.url} rel="noopener">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="copy">© {year} {site.name}. All works copyright the artist.</p>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(4rem, 10vw, 8rem);
+    padding-block: 2rem 2.5rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .copy {
+    margin-left: auto;
+  }
+
+  @media (max-width: 640px) {
+    .copy {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+  }
+</style>

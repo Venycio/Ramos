@@ -1,0 +1,116 @@
+---
+/*
+  The "hang": paintings laid out in rows like works hung along a wall.
+  Every painting in a row shares the same height and keeps its true
+  proportions, and the order reads left to right, newest first.
+  Pure CSS: each item grows in proportion to its aspect ratio.
+*/
+import { Picture } from 'astro:assets';
+import { statusLabel, vtName, type Painting } from '../lib';
+
+interface Props {
+  paintings: Painting[];
+  /** Target row height in px on wide screens. */
+  rowHeight?: number;
+  eager?: number;
+}
+
+const { paintings, rowHeight = 340, eager = 3 } = Astro.props;
+---
+
+<ul class="hang" style={`--row: ${rowHeight}px`}>
+  {
+    paintings.map((p, i) => {
+      const ratio = p.data.image.width / p.data.image.height;
+      return (
+        <li style={`--r: ${ratio.toFixed(4)}`}>
+          <a href={`/work/${p.id}`}>
+            <Picture
+              src={p.data.image}
+              alt={`${p.data.title}, ${p.data.year}`}
+              formats={['avif', 'webp']}
+              widths={[480, 800, 1200]}
+              sizes={`(max-width: 640px) 100vw, ${Math.round(rowHeight * ratio * 1.2)}px`}
+              loading={i < eager ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+              style={`view-transition-name: ${vtName(p.id)}`}
+            />
+            <span class="caption">
+              <span class="work-title">{p.data.title}</span>, {p.data.year}
+              {p.data.status === 'sold' && (
+                <span class="dot" role="img" aria-label={statusLabel.sold} title={statusLabel.sold} />
+              )}
+            </span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .hang {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  /* Keeps the last row from stretching to fill the width. */
+  .hang::after {
+    content: '';
+    flex-grow: 999;
+  }
+
+  li {
+    flex-grow: calc(var(--r) * 100);
+    flex-basis: calc(var(--r) * var(--row));
+    min-width: 0;
+  }
+
+  a {
+    display: block;
+    text-decoration: none;
+  }
+
+  a :global(picture),
+  a :global(img) {
+    display: block;
+    width: 100%;
+  }
+
+  a :global(img) {
+    aspect-ratio: var(--r);
+    height: auto;
+    object-fit: cover;
+    background: var(--wall-deep);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px -12px rgb(0 0 0 / 0.25);
+  }
+
+  .caption {
+    display: block;
+    margin-top: 0.7rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
+  .caption .work-title {
+    color: var(--text);
+  }
+
+  .caption .dot {
+    margin-left: 0.4em;
+  }
+
+  a:hover .work-title {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 640px) {
+    li {
+      flex-basis: 100%;
+    }
+  }
+</style>

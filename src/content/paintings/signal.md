@@ -3,7 +3,8 @@ title: "Signal"
 image: /images/placeholder-09.jpg
 year: 2024
 medium: "Acrylic on canvas"
-dimensions: "56 × 40 in"
+width: 56
+height: 40
 status: sold
 featured: false
 added: 2026-01-05

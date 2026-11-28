@@ -1,0 +1,29 @@
+---
+/*
+  Jesse's signature, inlined so it inherits the text color.
+  To swap it: replace src/assets/signature.svg with the real one.
+  To hide it: turn off "Show signature" in Site settings.
+*/
+import site from '../data/site.json';
+import svg from '../assets/signature.svg?raw';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+{site.showSignature && <span class:list={['signature', className]} set:html={svg} />}
+
+<style>
+  .signature {
+    display: inline-block;
+    color: var(--ink);
+    line-height: 0;
+  }
+
+  .signature :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+</style>

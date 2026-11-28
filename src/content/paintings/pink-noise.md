@@ -3,7 +3,8 @@ title: "Pink Noise"
 image: /images/placeholder-07.jpg
 year: 2025
 medium: "Acrylic and spray paint on canvas"
-dimensions: "36 × 36 in"
+width: 36
+height: 36
 status: available
 featured: true
 added: 2026-03-10

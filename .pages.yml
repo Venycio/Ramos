@@ -50,10 +50,24 @@ content:
         label: Medium
         description: e.g. Acrylic on canvas
         type: string
-      - name: dimensions
-        label: Size
-        description: e.g. 24 × 36 in
-        type: string
+      - name: width
+        label: Width (inches)
+        description: Used for the size label and the "On a wall" view.
+        type: number
+      - name: height
+        label: Height (inches)
+        type: number
+      - name: details
+        label: Close-up photos (optional)
+        description: Texture, details or in-progress shots. They show under the painting.
+        type: image
+        options:
+          media: paintings
+          multiple:
+            max: 8
+          unique: true
+          extensions: [jpg, jpeg, png, webp]
+          rename: safe
       - name: status
         label: Status
         type: select
@@ -125,6 +139,15 @@ content:
       - name: location
         label: City
         type: string
+      - name: showSignature
+        label: Show signature on home page
+        type: boolean
+        default: true
+      - name: tintWalls
+        label: Tint the wall behind each painting with its colors
+        description: Off keeps the plain gallery wall.
+        type: boolean
+        default: false
       - name: links
         label: Links in the footer
         type: object

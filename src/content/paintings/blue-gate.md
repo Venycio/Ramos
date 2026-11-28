@@ -3,7 +3,8 @@ title: "Blue Gate"
 image: /images/placeholder-05.jpg
 year: 2025
 medium: "Acrylic on canvas"
-dimensions: "50 × 36 in"
+width: 50
+height: 36
 status: available
 featured: false
 added: 2026-06-15

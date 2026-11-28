@@ -2,8 +2,9 @@
 import { getImage, Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import OnAWall from '../../components/OnAWall.astro';
 import site from '../../data/site.json';
-import { getPaintings, statusLabel, vtName, type Painting } from '../../lib';
+import { getPaintings, sizeLabel, statusLabel, vtName, wallTint, type Painting } from '../../lib';
 
 export async function getStaticPaths() {
   const all = await getPaintings();
@@ -24,41 +25,69 @@ interface Props {
 }
 
 const { painting, prev, next } = Astro.props;
-const { title, year, medium, dimensions, status, image } = painting.data;
+const { title, year, medium, status, image, width, height, details } = painting.data;
+const size = sizeLabel(painting.data);
 const { Content } = await render(painting);
 
-const full = await getImage({ src: image, width: Math.min(image.width, 2400), format: 'jpg', quality: 90 });
+const fullSize = (src: ImageMetadata) =>
+  getImage({ src, width: Math.min(src.width, 2400), format: 'jpg', quality: 90 });
+const full = await fullSize(image);
 const og = await getImage({ src: image, width: 1200, format: 'jpg' });
+const detailImages = await Promise.all(details.map(async (src) => ({ src, full: await fullSize(src) })));
+
+const tint = site.tintWalls ? await wallTint(image) : undefined;
+const canShowOnWall = Boolean(width && height);
 
 const subject = encodeURIComponent(`Inquiry: ${title} (${year})`);
 const body = encodeURIComponent(`Hi ${site.name.split(' ')[0]},\n\nI'm interested in "${title}".\n\n`);
 const mailto = `mailto:${site.email}?subject=${subject}&body=${body}`;
-const description = [`${title}, ${year}`, medium, dimensions].filter(Boolean).join('. ');
+const description = [`${title}, ${year}`, medium, size].filter(Boolean).join('. ');
 ---
 
 <Base title={title} description={description} ogImage={og.src}>
-  <article class="wrap piece">
-    <figure>
-      <a href={full.src} class="frame" title="View full size">
-        <Picture
-          src={image}
-          alt={`${title}, ${year}${medium ? `. ${medium}` : ''}`}
-          formats={['avif', 'webp']}
-          widths={[640, 1000, 1400, 2000]}
-          sizes="(max-width: 900px) 100vw, 66vw"
-          loading="eager"
-          fetchpriority="high"
-          style={`view-transition-name: ${vtName(painting.id)}`}
-        />
-      </a>
-    </figure>
+  <article class="wrap piece" style={tint ? `--wall-tint: ${tint}` : undefined}>
+    <div class="stage">
+      {
+        canShowOnWall && (
+          <div class="views" role="group" aria-label="View" hidden>
+            <button type="button" data-view="painting" aria-pressed="true">
+              Painting
+            </button>
+            <button type="button" data-view="wall" aria-pressed="false">
+              On a wall
+            </button>
+          </div>
+        )
+      }
+      <figure class="frame-wrap" data-panel="painting">
+        <a href={full.src} class="frame" data-full={full.src} title="View full size">
+          <Picture
+            src={image}
+            alt={`${title}, ${year}${medium ? `. ${medium}` : ''}`}
+            formats={['avif', 'webp']}
+            widths={[640, 1000, 1400, 2000]}
+            sizes="(max-width: 900px) 100vw, 66vw"
+            loading="eager"
+            fetchpriority="high"
+            style={`view-transition-name: ${vtName(painting.id)}`}
+          />
+        </a>
+      </figure>
+      {
+        canShowOnWall && (
+          <div class="wall-wrap" data-panel="wall" hidden>
+            <OnAWall image={image} width={width!} height={height!} title={title} />
+          </div>
+        )
+      }
+    </div>
 
     <aside class="label" aria-label="About this painting">
       <p class="artist">{site.name}</p>
       <h1><span class="work-title">{title}</span>, {year}</h1>
       <dl>
         {medium && (<><dt class="visually-hidden">Medium</dt><dd>{medium}</dd></>)}
-        {dimensions && (<><dt class="visually-hidden">Size</dt><dd>{dimensions}</dd></>)}
+        {size && (<><dt class="visually-hidden">Size</dt><dd>{size}</dd></>)}
         <dt class="visually-hidden">Status</dt>
         <dd class:list={['status', status]}>
           {status === 'sold' && <span class="dot" aria-hidden="true" />} {statusLabel[status]}
@@ -68,8 +97,31 @@ const description = [`${title}, ${year}`, medium, dimensions].filter(Boolean).jo
       <a class="button" href={mailto}>
         {status === 'available' ? 'Ask about this painting' : 'Get in touch'}
       </a>
-      <p class="full"><a href={full.src}>View full size</a></p>
+      <p class="full"><a href={full.src} data-full={full.src}>View full size</a></p>
     </aside>
+
+    {
+      detailImages.length > 0 && (
+        <section class="details" aria-label="Details">
+          <h2>Details</h2>
+          <ul>
+            {detailImages.map(({ src, full }, i) => (
+              <li style={`--r: ${(src.width / src.height).toFixed(4)}`}>
+                <a href={full.src} data-full={full.src}>
+                  <Picture
+                    src={src}
+                    alt={`${title}, detail ${i + 1}`}
+                    formats={['avif', 'webp']}
+                    widths={[600, 1000, 1600]}
+                    sizes="(max-width: 640px) 100vw, 50vw"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
 
     <nav class="pager" aria-label="More paintings">
       {prev ? <a href={`/work/${prev.id}`} rel="prev">Previous: <span class="work-title">{prev.data.title}</span></a> : <span />}
@@ -77,7 +129,63 @@ const description = [`${title}, ${year}`, medium, dimensions].filter(Boolean).jo
       {next ? <a href={`/work/${next.id}`} rel="next">Next: <span class="work-title">{next.data.title}</span></a> : <span />}
     </nav>
   </article>
+
+  <dialog class="viewer" aria-label="Full size image">
+    <button type="button" class="close">Close</button>
+    <div class="viewer-scroll">
+      <img alt="" />
+    </div>
+    <p class="hint">Tap the image to zoom in on the paint.</p>
+  </dialog>
 </Base>
+
+<script>
+  // "Painting" / "On a wall" switch.
+  const views = document.querySelector<HTMLElement>('.views');
+  if (views) {
+    views.hidden = false;
+    const panels = document.querySelectorAll<HTMLElement>('[data-panel]');
+    views.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-view]');
+      if (!btn) return;
+      const view = btn.dataset.view;
+      views.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== view));
+    });
+  }
+
+  // Full-size viewer. Tap the image to toggle actual-pixel zoom.
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.viewer');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const img = dialog.querySelector('img')!;
+    const scroller = dialog.querySelector<HTMLElement>('.viewer-scroll')!;
+    document.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-full]');
+      if (!link) return;
+      e.preventDefault();
+      img.src = link.dataset.full!;
+      dialog.classList.remove('zoomed');
+      dialog.showModal();
+    });
+    img.addEventListener('click', (e) => {
+      const zoomed = dialog.classList.toggle('zoomed');
+      if (zoomed) {
+        // Zoom toward where you tapped.
+        const r = img.getBoundingClientRect();
+        const fx = (e.clientX - r.left) / r.width;
+        const fy = (e.clientY - r.top) / r.height;
+        requestAnimationFrame(() => {
+          scroller.scrollLeft = fx * scroller.scrollWidth - scroller.clientWidth / 2;
+          scroller.scrollTop = fy * scroller.scrollHeight - scroller.clientHeight / 2;
+        });
+      }
+    });
+    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  }
+</script>
 
 <style>
   .piece {
@@ -88,12 +196,44 @@ const description = [`${title}, ${year}`, medium, dimensions].filter(Boolean).jo
     margin-top: clamp(1rem, 3vw, 2.5rem);
   }
 
-  figure {
+  .stage {
+    min-width: 0;
+  }
+
+  .views {
+    display: flex;
+    gap: 1.25rem;
+    margin-bottom: 0.75rem;
+    font-size: var(--step--1);
+  }
+
+  .views[hidden],
+  [data-panel][hidden] {
+    display: none;
+  }
+
+  .views button {
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 0.25rem 0;
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+  }
+
+  .views button[aria-pressed='true'] {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .frame-wrap {
     margin: 0;
     display: flex;
     justify-content: center;
-    background: var(--wall-deep);
+    background: var(--wall-tint, var(--wall-deep));
     padding: clamp(1rem, 4vw, 3.5rem);
+    transition: background-color 0.4s;
   }
 
   .frame {
@@ -102,7 +242,7 @@ const description = [`${title}, ${year}`, medium, dimensions].filter(Boolean).jo
   }
 
   .frame :global(img) {
-    max-height: min(78vh, 1100px);
+    max-height: min(72vh, 1100px);
     width: auto;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 14px 36px -16px rgb(0 0 0 / 0.35);
   }
@@ -173,6 +313,42 @@ const description = [`${title}, ${year}`, medium, dimensions].filter(Boolean).jo
     color: var(--muted);
   }
 
+  /* Close-ups: big, edge to edge, so the texture reads. */
+  .details {
+    grid-column: 1 / -1;
+  }
+
+  .details h2 {
+    font-size: var(--step-0);
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .details ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .details li {
+    flex-grow: calc(var(--r) * 100);
+    flex-basis: calc(var(--r) * 320px);
+    min-width: 0;
+  }
+
+  .details a {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .details :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
   .pager {
     grid-column: 1 / -1;
     display: grid;
@@ -196,18 +372,98 @@ const description = [`${title}, ${year}`, medium, dimensions].filter(Boolean).jo
     text-align: right;
   }
 
+  /* Full-size viewer */
+  .viewer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--wall);
+    color: var(--text);
+  }
+
+  .viewer::backdrop {
+    background: var(--wall);
+  }
+
+  .viewer-scroll {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 4vw, 3rem);
+  }
+
+  .viewer img {
+    max-width: 100%;
+    max-height: calc(100dvh - 6rem);
+    width: auto;
+    height: auto;
+    cursor: zoom-in;
+  }
+
+  .viewer.zoomed .viewer-scroll {
+    display: block;
+    padding: 0;
+  }
+
+  .viewer.zoomed img {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+  }
+
+  .viewer .close {
+    position: fixed;
+    top: 1rem;
+    right: var(--gutter);
+    z-index: 1;
+    font: inherit;
+    font-size: var(--step--1);
+    padding: 0.5rem 0.9rem;
+    background: var(--ink);
+    color: var(--wall);
+    border: 0;
+    cursor: pointer;
+  }
+
+  .viewer .hint {
+    position: fixed;
+    bottom: 0.75rem;
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .viewer.zoomed .hint {
+    display: none;
+  }
+
   @media (max-width: 900px) {
     .piece {
       grid-template-columns: 1fr;
     }
 
-    figure {
+    .frame-wrap,
+    .wall-wrap {
       margin-inline: calc(var(--gutter) * -1);
     }
 
     .frame :global(img) {
       max-height: none;
       width: 100%;
+    }
+
+    .wall-wrap :global(figcaption) {
+      padding-inline: var(--gutter);
     }
   }
 
@@ -218,6 +474,12 @@ const description = [`${title}, ${year}`, medium, dimensions].filter(Boolean).jo
 
     .pager .all {
       display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame-wrap {
+      transition: none;
     }
   }
 </style>

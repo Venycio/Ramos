@@ -1,5 +1,6 @@
 ---
 import site from '../data/site.json';
+import Signature from './Signature.astro';
 
 interface Props {
   home?: boolean;
@@ -16,7 +17,10 @@ const current = (href: string) => path === href || path.startsWith(href + '/');
 <header class:list={['site-header', 'wrap', { home }]}>
   {
     home ? (
-      <h1 class="name hero-name">{site.name}</h1>
+      <div class="hero">
+        <h1 class="name hero-name">{site.name}</h1>
+        <Signature class="hero-signature" />
+      </div>
     ) : (
       <a class="name small-name" href="/">
         {site.name}
@@ -63,6 +67,21 @@ const current = (href: string) => path === href || path.startsWith(href + '/');
 
   .home nav {
     align-self: flex-end;
+  }
+
+  .hero {
+    position: relative;
+  }
+
+  /* Signed in the corner, like the canvas itself. */
+  .hero :global(.hero-signature) {
+    position: absolute;
+    right: -0.5%;
+    bottom: -0.42em;
+    width: clamp(5.5rem, 15vw, 13.5rem);
+    transform: rotate(-5deg);
+    font-size: min(11.2vw, 10.25rem);
+    mix-blend-mode: multiply;
   }
 
   .hero-name {

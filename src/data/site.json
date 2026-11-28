@@ -5,7 +5,15 @@
   "email": "hello@example.com",
   "location": "New York",
   "links": [
-    { "label": "YouTube", "url": "https://youtube.com/" },
-    { "label": "Shop", "url": "https://example.com/" }
-  ]
+    {
+      "label": "YouTube",
+      "url": "https://youtube.com/"
+    },
+    {
+      "label": "Shop",
+      "url": "https://example.com/"
+    }
+  ],
+  "tintWalls": false,
+  "showSignature": true
 }

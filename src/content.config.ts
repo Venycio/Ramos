@@ -21,7 +21,16 @@ const paintings = defineCollection({
       image: z.preprocess(inFolder('./images'), image()),
       year: z.coerce.number().int(),
       medium: z.string().optional(),
+      // Size in inches. Used for the label and for the "on a wall" view.
+      width: z.coerce.number().positive().optional(),
+      height: z.coerce.number().positive().optional(),
+      // Optional free-text size, only if width/height don't cover it.
       dimensions: z.string().optional(),
+      // Close-ups: texture, details, in-progress shots.
+      details: z.preprocess(
+        (v) => (v == null || v === '' ? [] : Array.isArray(v) ? v : [v]),
+        z.array(z.preprocess(inFolder('./images'), image())),
+      ).default([]),
       status: z.enum(['available', 'sold', 'not-for-sale']).default('available'),
       featured: z.boolean().default(false),
       added: z.coerce.date(),

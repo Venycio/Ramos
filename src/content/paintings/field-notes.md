@@ -3,7 +3,8 @@ title: "Field Notes"
 image: /images/placeholder-06.jpg
 year: 2025
 medium: "Oil on linen"
-dimensions: "24 × 30 in"
+width: 24
+height: 30
 status: sold
 featured: false
 added: 2026-05-01

@@ -3,7 +3,10 @@ title: "Late Train"
 image: /images/placeholder-02.jpg
 year: 2026
 medium: "Oil on canvas"
-dimensions: "48 × 36 in"
+width: 48
+height: 36
+details:
+  - /images/placeholder-02-detail-1.jpg
 status: sold
 featured: true
 added: 2026-10-12

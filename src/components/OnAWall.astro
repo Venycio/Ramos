@@ -1,0 +1,111 @@
+---
+/*
+  "See it on a wall": the painting drawn at true scale above a sofa,
+  next to a person. Everything is in inches; one SVG unit = one inch.
+  Plain line drawing on purpose, so the painting is the only real image.
+*/
+import { getImage } from 'astro:assets';
+
+interface Props {
+  image: ImageMetadata;
+  width: number; // inches
+  height: number; // inches
+  title: string;
+}
+
+const { image, width: w, height: h, title } = Astro.props;
+
+// Reference objects (inches)
+const SOFA_W = 84; // 7 ft sofa
+const SOFA_BACK = 33;
+const SOFA_SEAT = 17;
+const PERSON_H = 68; // 5′8″
+const PERSON_W = 17;
+const GAP = 18;
+
+// Hang it the way galleries do: center at 57″, but at least 8″ above the sofa back.
+const bottom = Math.max(SOFA_BACK + 8, 57 - h / 2);
+const top = bottom + h;
+
+const group = Math.max(w, SOFA_W) + GAP + PERSON_W;
+const margin = Math.max(18, group * 0.12);
+const W = group + margin * 2;
+const H = Math.max(96, top + 14);
+const Y = (y: number) => H - y; // flip: inches from floor → SVG y
+
+const cx = margin + Math.max(w, SOFA_W) / 2; // centerline of sofa + painting
+const sx = cx - SOFA_W / 2; // sofa left
+const px = margin + Math.max(w, SOFA_W) + GAP + PERSON_W / 2; // person centerline
+
+const f = (n: number) => Number(n.toFixed(2));
+const sofa = [
+  // back
+  `M${f(sx + 6)} ${f(Y(SOFA_SEAT))} V${f(Y(SOFA_BACK - 3))} Q${f(sx + 6)} ${f(Y(SOFA_BACK))} ${f(sx + 9)} ${f(Y(SOFA_BACK))} H${f(sx + SOFA_W - 9)} Q${f(sx + SOFA_W - 6)} ${f(Y(SOFA_BACK))} ${f(sx + SOFA_W - 6)} ${f(Y(SOFA_BACK - 3))} V${f(Y(SOFA_SEAT))}`,
+  // arms
+  `M${f(sx)} ${f(Y(3))} V${f(Y(23))} Q${f(sx)} ${f(Y(25))} ${f(sx + 2)} ${f(Y(25))} H${f(sx + 7)} Q${f(sx + 9)} ${f(Y(25))} ${f(sx + 9)} ${f(Y(23))} V${f(Y(3))} Z`,
+  `M${f(sx + SOFA_W)} ${f(Y(3))} V${f(Y(23))} Q${f(sx + SOFA_W)} ${f(Y(25))} ${f(sx + SOFA_W - 2)} ${f(Y(25))} H${f(sx + SOFA_W - 7)} Q${f(sx + SOFA_W - 9)} ${f(Y(25))} ${f(sx + SOFA_W - 9)} ${f(Y(23))} V${f(Y(3))} Z`,
+  // seat base + cushions
+  `M${f(sx + 9)} ${f(Y(3))} H${f(sx + SOFA_W - 9)} M${f(sx + 9)} ${f(Y(SOFA_SEAT))} H${f(sx + SOFA_W - 9)}`,
+  `M${f(sx + 9 + (SOFA_W - 18) / 3)} ${f(Y(SOFA_SEAT))} V${f(Y(10))} M${f(sx + 9 + ((SOFA_W - 18) * 2) / 3)} ${f(Y(SOFA_SEAT))} V${f(Y(10))}`,
+  // legs
+  `M${f(sx + 4)} ${f(Y(3))} V${f(Y(0))} M${f(sx + SOFA_W - 4)} ${f(Y(3))} V${f(Y(0))}`,
+].join(' ');
+
+const pr = (dx: number, y: number) => `${f(px + dx)} ${f(Y(y))}`;
+const person = `M${pr(-8, 55.5)} Q${pr(-8, 58.5)} ${pr(-5, 58.5)} L${pr(5, 58.5)} Q${pr(8, 58.5)} ${pr(8, 55.5)} L${pr(8.5, 32)} L${pr(6.8, 32)} L${pr(6.2, 50)} L${pr(5.6, 35)} L${pr(4.8, 0)} L${pr(1, 0)} L${pr(0.5, 31)} L${pr(-0.5, 31)} L${pr(-1, 0)} L${pr(-4.8, 0)} L${pr(-5.6, 35)} L${pr(-6.2, 50)} L${pr(-6.8, 32)} L${pr(-8.5, 32)} Z`;
+
+const img = await getImage({ src: image, width: Math.min(image.width, 1000), format: 'webp' });
+const ft = (inches: number) => `${Math.floor(inches / 12)}′${inches % 12 ? ` ${Math.round(inches % 12)}″` : ''}`;
+---
+
+<figure class="on-wall">
+  <svg viewBox={`0 0 ${f(W)} ${f(H)}`} role="img" aria-label={`${title} shown to scale above a 7-foot sofa, next to a 5-foot-8 person`}>
+    <rect class="wall" x="0" y="0" width={f(W)} height={f(H)} />
+    <line class="floor" x1="0" x2={f(W)} y1={f(Y(0))} y2={f(Y(0))} />
+    <path class="sofa" d={sofa} />
+    <rect class="shadow" x={f(cx - w / 2 + 0.6)} y={f(Y(top) + 0.9)} width={f(w)} height={f(h)} />
+    <image href={img.src} x={f(cx - w / 2)} y={f(Y(top))} width={f(w)} height={f(h)} preserveAspectRatio="xMidYMid slice" />
+    <path class="person" d={person} />
+    <circle class="person" cx={f(px)} cy={f(Y(63.5))} r="4.6" />
+  </svg>
+  <figcaption>Shown to scale ({ft(w)} wide) above a 7′ sofa, next to a 5′ 8″ person.</figcaption>
+</figure>
+
+<style>
+  .on-wall {
+    margin: 0;
+    width: 100%;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(78vh, 1100px);
+  }
+
+  .wall {
+    fill: var(--wall-tint, var(--wall-deep));
+  }
+
+  .floor,
+  .sofa,
+  .person {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.25px;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .shadow {
+    fill: rgb(0 0 0 / 0.12);
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+</style>

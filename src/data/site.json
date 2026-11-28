@@ -1,19 +1,9 @@
 {
-  "name": "Jesse Ramos",
+  "name": "Jesse D. Ramos",
   "tagline": "Paintings",
   "description": "Paintings by Jesse Ramos.",
-  "email": "hello@example.com",
-  "location": "New York",
-  "links": [
-    {
-      "label": "YouTube",
-      "url": "https://youtube.com/"
-    },
-    {
-      "label": "Shop",
-      "url": "https://example.com/"
-    }
-  ],
-  "tintWalls": false,
-  "showSignature": false
+  "email": "jessedramosbusiness@gmail.com",
+  "location": "Bethlehem",
+  "showSignature": false,
+  "tintWalls": false
 }

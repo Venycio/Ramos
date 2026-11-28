@@ -2,9 +2,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// TODO: set this to the real domain once it's bought (e.g. https://jesseramos.com).
+// The live domain. Can be overridden with the SITE_URL build variable.
 // It's used for the sitemap and for the preview images links show when texted.
-const SITE_URL = process.env.SITE_URL ?? 'https://ramos.example.workers.dev';
+const SITE_URL = process.env.SITE_URL ?? 'https://jessedramos.com';
 
 export default defineConfig({
   site: SITE_URL,

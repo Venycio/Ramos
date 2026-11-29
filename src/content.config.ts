@@ -42,6 +42,8 @@ const about = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/about' }),
   schema: ({ image }) =>
     z.object({
+      // Always present so the CMS never writes an empty frontmatter block.
+      title: z.string().default('About'),
       portrait: z.preprocess(inFolder('.'), image()).optional(),
       portraitAlt: z.string().default(''),
     }),

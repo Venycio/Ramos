@@ -23,7 +23,7 @@ const Content = rendered?.Content;
       )
     }
     <div class="text">
-      <h1>About</h1>
+      <h1>{about?.data.title || 'About'}</h1>
       {Content && <Content />}
       {
         site.email && (

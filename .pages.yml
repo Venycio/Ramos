@@ -104,6 +104,12 @@ content:
     path: src/content/about/about.md
     format: yaml-frontmatter
     fields:
+      - name: title
+        label: Page heading
+        description: Required. Usually just "About".
+        type: string
+        required: true
+        default: About
       - name: portrait
         label: Portrait photo
         type: image

@@ -18,7 +18,7 @@ const current = (href: string) => path === href || path.startsWith(href + '/');
   {
     home ? (
       <div class="hero">
-        <h1 class="name hero-name">{site.name}</h1>
+        <h1 class="name hero-name" style={`--chars: ${site.name.length}`}>{site.name}</h1>
         <Signature class="hero-signature" />
       </div>
     ) : (
@@ -84,8 +84,12 @@ const current = (href: string) => path === href || path.startsWith(href + '/');
     mix-blend-mode: multiply;
   }
 
+  /* Sized so the name spans the full width whatever its length.
+     CSS gets close (0.69em is Archivo's average letter width at this
+     setting); the script below makes it exact once the font loads. */
   .hero-name {
-    font-size: min(11.2vw, 10.25rem);
+    --fit: calc(min(100vw, var(--max)) - 2 * var(--gutter));
+    font-size: min(calc(var(--fit) / (var(--chars) * 0.69)), 14rem);
     margin-left: -0.04em;
     white-space: nowrap;
   }
@@ -109,3 +113,23 @@ const current = (href: string) => path === href || path.startsWith(href + '/');
     text-decoration: underline;
   }
 </style>
+
+<script>
+  // Fit the home-page name exactly to the width of the page.
+  const name = document.querySelector<HTMLElement>('.hero-name');
+  if (name) {
+    const MAX = 14 * 16; // matches the 14rem cap in the CSS
+    const fit = () => {
+      name.style.fontSize = '';
+      const box = name.parentElement!.clientWidth;
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const text = range.getBoundingClientRect().width;
+      if (!text) return;
+      const current = parseFloat(getComputedStyle(name).fontSize);
+      name.style.fontSize = `${Math.min(current * (box / text) * 0.995, MAX)}px`;
+    };
+    document.fonts.ready.then(fit);
+    new ResizeObserver(fit).observe(name.parentElement!);
+  }
+</script>

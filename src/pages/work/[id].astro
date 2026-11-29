@@ -3,7 +3,7 @@ import { getImage, Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import OnAWall from '../../components/OnAWall.astro';
-import site from '../../data/site.json';
+import site from '../../data/site';
 import { getPaintings, sizeLabel, statusLabel, vtName, wallTint, type Painting } from '../../lib';
 
 export async function getStaticPaths() {
@@ -94,9 +94,13 @@ const description = [`${title}, ${year}`, medium, size].filter(Boolean).join('. 
         </dd>
       </dl>
       <div class="notes"><Content /></div>
-      <a class="button" href={mailto}>
-        {status === 'available' ? 'Ask about this painting' : 'Get in touch'}
-      </a>
+      {
+        site.email && (
+          <a class="button" href={mailto}>
+            {status === 'available' ? 'Ask about this painting' : 'Get in touch'}
+          </a>
+        )
+      }
       <p class="full"><a href={full.src} data-full={full.src}>View full size</a></p>
     </aside>
 

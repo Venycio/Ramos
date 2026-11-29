@@ -1,12 +1,16 @@
 ---
-import site from '../data/site.json';
+import site from '../data/site';
 const year = new Date().getFullYear();
 ---
 
 <footer class="wrap">
-  <p>
-    <a href={`mailto:${site.email}`}>{site.email}</a>
-  </p>
+  {
+    site.email && (
+      <p>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    )
+  }
   {
     site.links.length > 0 && (
       <ul>

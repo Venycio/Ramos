@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import site from '../data/site.json';
+import site from '../data/site';
 
 const about = await getEntry('about', 'about');
 const rendered = about ? await render(about) : null;
@@ -25,11 +25,17 @@ const Content = rendered?.Content;
     <div class="text">
       <h1>About</h1>
       {Content && <Content />}
-      <h2>Contact</h2>
-      <p>
-        For commissions, available work or anything else:<br />
-        <a href={`mailto:${site.email}`}>{site.email}</a>
-      </p>
+      {
+        site.email && (
+          <>
+            <h2>Contact</h2>
+            <p>
+              For commissions, available work or anything else:<br />
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+          </>
+        )
+      }
     </div>
   </section>
 </Base>

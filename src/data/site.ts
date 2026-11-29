@@ -16,6 +16,7 @@ const site = {
   tagline: str(raw.tagline),
   description: str(raw.description, `Paintings by ${name}.`),
   email: str(raw.email),
+  contactNote: str(raw.contactNote, 'For commissions, available work or anything else:'),
   location: str(raw.location),
   links: (Array.isArray(raw.links) ? (raw.links as Link[]) : [])
     .filter((l): l is Required<Link> => Boolean(l && str(l.label) && str(l.url)))

@@ -136,6 +136,10 @@ content:
         label: Contact email
         type: string
         required: true
+      - name: contactNote
+        label: Line above your email on the About page
+        description: e.g. For commissions, available work or anything else
+        type: string
       - name: location
         label: City
         type: string

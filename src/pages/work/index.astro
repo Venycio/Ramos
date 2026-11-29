@@ -9,7 +9,6 @@ const all = await getPaintings();
 <Base title="Work" description="All paintings, newest first.">
   <section class="wrap">
     <h1 class="heading">Work</h1>
-    <p class="note"><span class="dot" aria-hidden="true"></span>&nbsp; Red dot means the painting has sold.</p>
     {all.length > 0 ? <Hang paintings={all} /> : <p>New paintings are on the way.</p>}
   </section>
 </Base>
@@ -20,9 +19,7 @@ const all = await getPaintings();
     margin-top: clamp(1.5rem, 5vw, 3.5rem);
   }
 
-  .note {
-    color: var(--muted);
-    font-size: var(--step--1);
-    margin: 0.5rem 0 clamp(2rem, 4vw, 3rem);
+  .heading {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
   }
 </style>

@@ -90,7 +90,7 @@ const description = [`${title}, ${year}`, medium, size].filter(Boolean).join('. 
         {size && (<><dt class="visually-hidden">Size</dt><dd>{size}</dd></>)}
         <dt class="visually-hidden">Status</dt>
         <dd class:list={['status', status]}>
-          {status === 'sold' && <span class="dot" aria-hidden="true" />} {statusLabel[status]}
+          {status === 'sold' && <span class="dot" data-tip={statusLabel.sold} aria-hidden="true" />} {statusLabel[status]}
         </dd>
       </dl>
       <div class="notes"><Content /></div>

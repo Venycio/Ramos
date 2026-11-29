@@ -111,6 +111,51 @@ p {
   vertical-align: 0.05em;
 }
 
+/* Hovering a red dot says what it means. */
+.dot[data-tip] {
+  position: relative;
+  cursor: help;
+}
+
+/* Bigger invisible hover area than the dot itself. */
+.dot[data-tip]::before {
+  content: '';
+  position: absolute;
+  inset: -0.6em;
+}
+
+.dot[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.6em);
+  transform: translateX(-50%);
+  padding: 0.35em 0.6em;
+  background: var(--ink);
+  color: var(--wall);
+  font-family: var(--font);
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+
+.dot[data-tip]:hover::after,
+a:focus-visible .dot[data-tip]::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot[data-tip]::after {
+    transition: none;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

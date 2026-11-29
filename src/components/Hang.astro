@@ -38,7 +38,9 @@ const { paintings, rowHeight = 340, eager = 3 } = Astro.props;
             <span class="caption">
               <span class="work-title">{p.data.title}</span>, {p.data.year}
               {p.data.status === 'sold' && (
-                <span class="dot" role="img" aria-label={statusLabel.sold} title={statusLabel.sold} />
+                <span class="dot" data-tip={statusLabel.sold}>
+                  <span class="visually-hidden">{statusLabel.sold}</span>
+                </span>
               )}
             </span>
           </a>

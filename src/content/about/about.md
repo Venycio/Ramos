@@ -1,6 +1,4 @@
 ---
 title: About
 ---
-I paint to exist there's not much more to it
-
-this is my diary
+I paint to exist there's really not much more to it

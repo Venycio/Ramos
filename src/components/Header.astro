@@ -85,13 +85,18 @@ const current = (href: string) => path === href || path.startsWith(href + '/');
   }
 
   /* Sized so the name spans the full width whatever its length.
-     CSS gets close (0.69em is Archivo's average letter width at this
-     setting); the script below makes it exact once the font loads. */
+     CSS gets close (0.44em is about Anton's average capital width); the script below makes it exact once the font loads. */
   .hero-name {
     --fit: calc(min(100vw, var(--max)) - 2 * var(--gutter));
-    font-size: min(calc(var(--fit) / (var(--chars) * 0.69)), 14rem);
-    margin-left: -0.04em;
+    font-size: min(calc(var(--fit) / (var(--chars) * 0.44)), 22rem);
+    margin-left: -0.01em;
     white-space: nowrap;
+    /* Extra height on top of Anton's own. Change --stretch to taste (1 = none);
+       the margin makes room so the name doesn't run into the nav. */
+    --stretch: 1.35;
+    transform: scaleY(var(--stretch));
+    transform-origin: bottom;
+    margin-top: calc((var(--stretch) - 1) * 1em);
   }
 
   ul {
@@ -118,7 +123,7 @@ const current = (href: string) => path === href || path.startsWith(href + '/');
   // Fit the home-page name exactly to the width of the page.
   const name = document.querySelector<HTMLElement>('.hero-name');
   if (name) {
-    const MAX = 14 * 16; // matches the 14rem cap in the CSS
+    const MAX = 22 * 16; // matches the 22rem cap in the CSS
     const fit = () => {
       name.style.fontSize = '';
       const box = name.parentElement!.clientWidth;

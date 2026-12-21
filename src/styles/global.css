@@ -1,5 +1,6 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/archivo/wdth-italic.css';
+@import '@fontsource/anton';
 
 /* Tokens
    The site is a wall. Paintings bring the color, so everything else stays
@@ -87,14 +88,15 @@ p {
   padding-inline: var(--gutter);
 }
 
-/* The artist's name is the one loud thing on the site: set in Archivo's
-   widest cut so it reads like a signature stretched across the wall. */
+/* The artist's name is the one loud thing on the site: set in Anton, a tall
+   condensed face, so it stands up like lettering on a poster. */
 .name {
-  font-stretch: 125%;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: 'Anton', 'Impact', sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ink);
-  line-height: 0.9;
+  line-height: 1;
 }
 
 .work-title {
